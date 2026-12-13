@@ -1,0 +1,139 @@
+{
+  "site": {
+    "name": { "ko": "플레이그라운드", "en": "Playground" },
+    "headline": { "ko": "작게 만들고,<br><em>크게</em> 놀기.", "en": "Make it small,<br>play it <em>big</em>." },
+    "tagline": {
+      "ko": "혼자 만든 작은 게임과 실험을 진열해 두는 공방이에요. 대부분 브라우저에서 바로 플레이할 수 있어요.",
+      "en": "A small workshop shelf for games and experiments I make on my own. Most of them run right in your browser."
+    },
+    "since": "2026",
+    "aboutTitle": { "ko": "한 사람이 운영하는 작은 게임 공방", "en": "A one-person game workshop" },
+    "about": {
+      "ko": "아이디어가 떠오르면 작게 만들어 보고, 재밌으면 조금씩 다듬어요.\n\n여기 있는 작품은 대부분 하루에서 몇 주 사이에 만든 것들이에요. 완성도보다 손맛을 먼저 봐 주세요.",
+      "en": "When an idea shows up, I build a tiny version first and keep polishing the ones that feel good.\n\nMost works here took anywhere from a day to a few weeks. Judge them by feel before finish."
+    },
+    "tools": [
+      { "name": "HTML5 Canvas", "note": { "ko": "가벼운 2D 프로토타입", "en": "Light 2D prototypes" } },
+      { "name": "Godot", "note": { "ko": "조금 더 큰 프로젝트", "en": "Bigger projects" } },
+      { "name": "Three.js", "note": { "ko": "3D 실험", "en": "3D experiments" } },
+      { "name": "Aseprite", "note": { "ko": "도트 그래픽", "en": "Pixel art" } }
+    ],
+    "contactTitle": { "ko": "같이 놀 거리를 만들어 볼까요?", "en": "Want to make something playful together?" },
+    "contactText": {
+      "ko": "피드백, 버그 제보, 협업 제안 모두 편하게 보내 주세요.",
+      "en": "Feedback, bug reports and collaboration ideas are all welcome."
+    },
+    "email": "hello@example.com",
+    "links": [
+      { "label": "GitHub", "url": "https://github.com/" },
+      { "label": "YouTube", "url": "https://www.youtube.com/" }
+    ],
+    "footer": { "ko": "직접 만든 게임을 모아 두는 곳", "en": "A shelf of handmade games" }
+  },
+
+  "categories": [
+    { "id": "action", "name": { "ko": "액션", "en": "Action" }, "color": "coral" },
+    { "id": "puzzle", "name": { "ko": "퍼즐", "en": "Puzzle" }, "color": "mustard" },
+    { "id": "sim", "name": { "ko": "시뮬레이션", "en": "Simulation" }, "color": "teal" },
+    { "id": "lab", "name": { "ko": "실험", "en": "Experiment" }, "color": "sage" }
+  ],
+
+  "games": [
+    {
+      "id": "star-catcher",
+      "title": { "ko": "별 줍기", "en": "Star Catcher" },
+      "summary": {
+        "ko": "45초 동안 떨어지는 별을 바구니로 받고 폭탄은 피하는 아케이드 게임.",
+        "en": "A 45-second arcade game: catch falling stars, dodge the bombs."
+      },
+      "description": {
+        "ko": "바구니를 좌우로 움직여 떨어지는 별을 받아요. 금색 별은 3점에 시간 2초를 더해 주고, 10콤보부터는 점수가 두 배가 돼요.\n\n폭탄에 세 번 맞거나 시간이 다 되면 끝나요. 최고 기록은 브라우저에 저장돼요.",
+        "en": "Slide the basket to catch falling stars. Gold stars are worth 3 points and add 2 seconds, and from a 10 combo every catch scores double.\n\nThree bomb hits or running out of time ends the run. Your best score is saved in the browser."
+      },
+      "category": "action",
+      "tags": ["arcade", "canvas", "mobile"],
+      "engine": "HTML5 Canvas",
+      "date": "2026-12-10",
+      "featured": true,
+      "status": "released",
+      "thumbnail": "games/star-catcher/thumb.svg",
+      "screenshots": ["games/star-catcher/shot-1.svg", "games/star-catcher/shot-2.svg"],
+      "trailer": "",
+      "controls": {
+        "ko": "← → 또는 A/D: 이동\n마우스·터치: 따라 이동\nSpace: 시작, P: 일시정지",
+        "en": "← → or A/D: move\nMouse / touch: follow\nSpace: start, P: pause"
+      },
+      "play": { "type": "embed", "url": "games/star-catcher/index.html", "aspect": "16 / 9" }
+    },
+    {
+      "id": "tile-flip",
+      "title": { "ko": "타일 뒤집기", "en": "Tile Flip" },
+      "summary": {
+        "ko": "누르면 상하좌우가 같이 뒤집히는 타일을 전부 끄는 한붓 퍼즐.",
+        "en": "Flip a tile and its neighbours flip too. Turn every light off."
+      },
+      "description": {
+        "ko": "5×5 판의 불 켜진 타일을 모두 끄면 클리어예요. 퍼즐은 항상 풀 수 있게 만들어지고, 레벨이 오를수록 꼬임이 많아져요.\n\n막히면 힌트 버튼으로 다음에 누를 칸을 볼 수 있어요.",
+        "en": "Turn off every lit tile on the 5×5 board. Every puzzle is guaranteed solvable and gets more tangled as you level up.\n\nStuck? The hint button shows a tile worth pressing."
+      },
+      "category": "puzzle",
+      "tags": ["puzzle", "dom", "keyboard"],
+      "engine": "HTML · CSS · JS",
+      "date": "2026-12-06",
+      "featured": true,
+      "status": "released",
+      "thumbnail": "games/tile-flip/thumb.svg",
+      "screenshots": ["games/tile-flip/shot-1.svg"],
+      "trailer": "",
+      "controls": {
+        "ko": "클릭·탭: 타일 뒤집기\n방향키: 타일 이동, Enter: 뒤집기",
+        "en": "Click / tap: flip a tile\nArrow keys: move, Enter: flip"
+      },
+      "play": { "type": "embed", "url": "games/tile-flip/index.html", "aspect": "16 / 10" }
+    },
+    {
+      "id": "moss-garden",
+      "title": { "ko": "이끼 정원", "en": "Moss Garden" },
+      "summary": {
+        "ko": "물과 햇빛을 조절해 작은 이끼 생태계를 키우는 느긋한 시뮬레이션.",
+        "en": "A slow simulation about growing a tiny moss ecosystem with water and light."
+      },
+      "description": {
+        "ko": "아직 만들고 있는 작품이에요. 공개되면 여기서 바로 플레이할 수 있어요.",
+        "en": "Still in the workshop. It'll be playable here once it's ready."
+      },
+      "category": "sim",
+      "tags": ["cozy", "godot"],
+      "engine": "Godot 4",
+      "date": "2026-11-20",
+      "featured": false,
+      "status": "soon",
+      "thumbnail": "games/moss-garden/thumb.svg",
+      "screenshots": [],
+      "trailer": "",
+      "play": { "type": "none" }
+    },
+    {
+      "id": "orbit-lab",
+      "title": { "ko": "궤도 실험실", "en": "Orbit Lab" },
+      "summary": {
+        "ko": "행성을 던져 안정적인 궤도를 만들어 보는 중력 장난감.",
+        "en": "A gravity toy: fling planets and try to keep them in orbit."
+      },
+      "description": {
+        "ko": "아직 만들고 있는 실험이에요.",
+        "en": "An experiment still on the bench."
+      },
+      "category": "lab",
+      "tags": ["physics", "three.js"],
+      "engine": "Three.js",
+      "date": "2026-11-02",
+      "featured": false,
+      "status": "soon",
+      "thumbnail": "games/orbit-lab/thumb.svg",
+      "screenshots": [],
+      "trailer": "",
+      "play": { "type": "none" }
+    }
+  ]
+}

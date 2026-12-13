@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>별 줍기 · Star Catcher</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1E2A2C; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; cursor: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ko";
+  const T = {
+    ko: { title: "별 줍기", start: "클릭하거나 스페이스로 시작", how: "← → / 마우스 / 터치로 바구니를 움직여 별을 받아요. 폭탄은 피하세요!",
+          score: "점수", best: "최고", time: "남은 시간", over: "끝!", again: "클릭해서 다시", newBest: "새 기록!", paused: "일시정지 — 클릭해서 계속" },
+    en: { title: "Star Catcher", start: "Click or press Space to start", how: "Move the basket with ← → / mouse / touch. Catch stars, dodge bombs!",
+          score: "Score", best: "Best", time: "Time", over: "Done!", again: "Click to play again", newBest: "New best!", paused: "Paused — click to resume" },
+  }[lang];
+
+  const C = { bg1: "#477B83", bg2: "#1E2A2C", cream: "#F2E8D5", mustard: "#E9B44C", coral: "#D65A45", charcoal: "#302B2A", sage: "#B8C2AF" };
+  const cv = document.getElementById("c");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  const GAME_TIME = 45;
+  const keys = {};
+  let state = "ready"; // ready | play | pause | over
+  let basket, items, parts, score, lives, timeLeft, spawnT, best, combo, flash, lastT, newBest, stars;
+  best = +(localStorage.getItem("sc-best") || 0);
+
+  // 배경 반짝이 별
+  stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
+
+  function reset() {
+    basket = { x: W / 2, tx: W / 2, w: Math.max(80, W * .12), h: 22 };
+    items = []; parts = [];
+    score = 0; lives = 3; timeLeft = GAME_TIME; spawnT = 0; combo = 0; flash = 0; newBest = false;
+  }
+  reset();
+
+  function start() { reset(); state = "play"; }
+  function end() {
+    state = "over";
+    if (score > best) { best = score; newBest = true; localStorage.setItem("sc-best", best); }
+  }
+
+  function spawn() {
+    const prog = 1 - timeLeft / GAME_TIME;
+    const r = Math.random();
+    const kind = r < .18 + prog * .14 ? "bomb" : r > .93 ? "gold" : "star";
+    const size = kind === "gold" ? 18 : kind === "bomb" ? 17 : 15;
+    items.push({ kind, x: 30 + Math.random() * (W - 60), y: -30, vy: (H * (.32 + prog * .45)) * (0.8 + Math.random() * .5),
+                 vx: (Math.random() - .5) * 40, rot: Math.random() * 6, vr: (Math.random() - .5) * 3, size });
+  }
+
+  function burst(x, y, color, n = 14) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 180;
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: .6 + Math.random() * .4, t: 0, color });
+    }
+  }
+
+  function update(dt) {
+    // 입력
+    const sp = W * 1.3;
+    if (keys.ArrowLeft || keys.a) basket.tx -= sp * dt;
+    if (keys.ArrowRight || keys.d) basket.tx += sp * dt;
+    basket.tx = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.tx));
+    basket.x += (basket.tx - basket.x) * Math.min(1, dt * 18);
+    const by = H - 56;
+
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; end(); }
+
+    spawnT -= dt;
+    const prog = 1 - timeLeft / GAME_TIME;
+    if (spawnT <= 0) { spawn(); spawnT = .62 - prog * .36; }
+
+    for (const it of items) {
+      it.y += it.vy * dt; it.x += it.vx * dt; it.rot += it.vr * dt;
+      if (it.x < 20 || it.x > W - 20) it.vx *= -1;
+      // 바구니 충돌
+      if (!it.dead && it.y > by - 10 && it.y < by + 18 && Math.abs(it.x - basket.x) < basket.w / 2 + it.size * .4) {
+        it.dead = true;
+        if (it.kind === "bomb") {
+          lives--; combo = 0; flash = .35; burst(it.x, it.y, C.coral, 24);
+          if (lives <= 0) end();
+        } else {
+          combo++;
+          const pts = (it.kind === "gold" ? 3 : 1) * (combo >= 10 ? 2 : 1);
+          score += pts; burst(it.x, it.y, it.kind === "gold" ? C.mustard : C.cream);
+          if (it.kind === "gold") timeLeft = Math.min(GAME_TIME, timeLeft + 2);
+        }
+      }
+      if (it.y > H + 40) { it.dead = true; if (it.kind !== "bomb" && it.y > H + 30 && !it.counted) { it.counted = true; combo = 0; } }
+    }
+    items = items.filter((i) => !i.dead);
+    for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; }
+    parts = parts.filter((p) => p.t < p.life);
+    flash = Math.max(0, flash - dt);
+  }
+
+  function starPath(x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  }
+
+  function draw(now) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, C.bg2); g.addColorStop(1, C.bg1);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      ctx.globalAlpha = .25 + .35 * (Math.sin(now / 700 + s.p) * .5 + .5);
+      ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(s.x * W, s.y * H * .8, s.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 땅
+    ctx.fillStyle = C.charcoal; ctx.fillRect(0, H - 26, W, 26);
+    ctx.fillStyle = C.sage; ctx.fillRect(0, H - 26, W, 3);
+
+    for (const it of items) {
+      if (it.kind === "bomb") {
+        ctx.fillStyle = C.charcoal; ctx.beginPath(); ctx.arc(it.x, it.y, it.size * .8, 0, 7); ctx.fill();
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = C.coral; ctx.beginPath(); ctx.arc(it.x + Math.cos(it.rot) * 4, it.y - it.size * .8 - 3, 3 + Math.sin(now / 60) * 1, 0, 7); ctx.fill();
+      } else {
+        starPath(it.x, it.y, it.size, it.rot);
+        ctx.fillStyle = it.kind === "gold" ? C.mustard : C.cream; ctx.fill();
+        if (it.kind === "gold") { ctx.strokeStyle = "#fff6d8"; ctx.lineWidth = 2; ctx.stroke(); }
+      }
+    }
+    for (const p of parts) {
+      ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+
+    // 바구니
+    const by = H - 56, bw = basket.w;
+    ctx.fillStyle = C.coral;
+    ctx.beginPath();
+    ctx.moveTo(basket.x - bw / 2, by); ctx.lineTo(basket.x + bw / 2, by);
+    ctx.lineTo(basket.x + bw / 2 - 10, by + 28); ctx.lineTo(basket.x - bw / 2 + 10, by + 28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C.mustard; ctx.fillRect(basket.x - bw / 2 - 4, by - 4, bw + 8, 7);
+
+    if (flash > 0) { ctx.fillStyle = `rgba(214,90,69,${flash})`; ctx.fillRect(0, 0, W, H); }
+
+    // HUD
+    const fs = Math.max(14, Math.min(20, W / 40));
+    ctx.font = `700 ${fs}px Pretendard, system-ui, sans-serif`;
+    ctx.textBaseline = "top"; ctx.textAlign = "left"; ctx.fillStyle = C.cream;
+    ctx.fillText(`${T.score} ${score}`, 18, 16);
+    ctx.globalAlpha = .6; ctx.fillText(`${T.best} ${best}`, 18, 16 + fs * 1.4); ctx.globalAlpha = 1;
+    ctx.textAlign = "right";
+    ctx.fillText(`${T.time} ${Math.ceil(timeLeft)}`, W - 18, 16);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i < lives ? C.coral : "rgba(242,232,213,.2)";
+      ctx.beginPath(); ctx.arc(W - 24 - i * 22, 16 + fs * 1.4 + 9, 7, 0, 7); ctx.fill();
+    }
+    if (combo >= 5 && state === "play") {
+      ctx.textAlign = "center"; ctx.fillStyle = C.mustard;
+      ctx.fillText(`${combo} combo${combo >= 10 ? " ×2" : ""}`, W / 2, 16);
+    }
+
+    if (state !== "play") {
+      ctx.fillStyle = "rgba(30,26,25,.62)"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = C.cream;
+      const big = Math.max(28, Math.min(56, W / 12));
+      if (state === "ready") {
+        ctx.font = `800 ${big}px Pretendard, system-ui, sans-serif`; ctx.fillText(T.title, W / 2, H / 2 - big);
+        ctx.font = `500 ${fs}px Pretendard, system-ui, sans-serif`;
+        ctx.globalAlpha = .8; wrapText(T.how, W / 2, H / 2, W * .8, fs * 1.5); ctx.globalAlpha = 1;
+        ctx.fillStyle = C.mustard; ctx.font = `700 ${fs}px Pretendard, system-ui, sans-serif`;
+        ctx.fillText(T.start, W / 2, H / 2 + big * 1.3);
+      } else if (state === "over") {
+        ctx.font = `800 ${big}px Pretendard, system-ui, sans-serif`; ctx.fillText(`${T.over} ${score}`, W / 2, H / 2 - big * .6);
+        ctx.font = `700 ${fs}px Pretendard, system-ui, sans-serif`;
+        if (newBest) { ctx.fillStyle = C.mustard; ctx.fillText(T.newBest, W / 2, H / 2 + big * .3); }
+        ctx.fillStyle = C.cream; ctx.globalAlpha = .8; ctx.fillText(T.again, W / 2, H / 2 + big * 1); ctx.globalAlpha = 1;
+      } else if (state === "pause") {
+        ctx.font = `700 ${fs * 1.2}px Pretendard, system-ui, sans-serif`; ctx.fillText(T.paused, W / 2, H / 2);
+      }
+    }
+  }
+
+  function wrapText(text, x, y, maxW, lh) {
+    const words = text.split(" "); let line = "", lines = [];
+    for (const w of words) { const test = line ? line + " " + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
+    lines.push(line);
+    lines.forEach((l, i) => ctx.fillText(l, x, y + (i - (lines.length - 1) / 2) * lh));
+  }
+
+  function loop(now) {
+    const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    if (state === "play") update(dt);
+    else for (const p of parts) { p.t += dt; }
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // 입력
+  function act() { if (state === "ready" || state === "over") start(); else if (state === "pause") state = "play"; }
+  function pointerX(e) { basket.tx = e.clientX - cv.getBoundingClientRect().left; }
+  cv.addEventListener("pointerdown", (e) => { window.focus(); pointerX(e); act(); });
+  cv.addEventListener("pointermove", pointerX);
+  addEventListener("keydown", (e) => {
+    keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true;
+    if (["ArrowLeft", "ArrowRight", " ", "ArrowUp", "ArrowDown"].includes(e.key)) e.preventDefault();
+    if (e.key === " " || e.key === "Enter") act();
+    if ((e.key === "p" || e.key === "Escape") && state === "play") state = "pause";
+  });
+  addEventListener("keyup", (e) => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+  addEventListener("blur", () => { if (state === "play") state = "pause"; for (const k in keys) keys[k] = false; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") state = "pause"; });
+})();
+</script>
+</body>
+</html>

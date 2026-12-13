@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>타일 뒤집기 · Tile Flip</title>
+<style>
+  :root { --cream:#F2E8D5; --paper:#F8F1E4; --charcoal:#302B2A; --mustard:#E9B44C; --coral:#D65A45; --teal:#477B83; --sage:#B8C2AF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--charcoal); color: var(--cream);
+    font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+    display: grid; place-items: center; user-select: none; -webkit-user-select: none;
+  }
+  .game { display: grid; grid-template-columns: auto 220px; gap: 40px; align-items: center; padding: 24px; }
+  .board {
+    --n: 5; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px;
+    width: min(64vh, 56vw, 440px); aspect-ratio: 1; padding: 12px; border-radius: 18px; background: #262120;
+  }
+  .tile {
+    border: 0; border-radius: 10px; cursor: pointer; background: #3b3432; transition: background .18s, transform .18s;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.25);
+  }
+  .tile.on { background: var(--mustard); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 22px -4px rgba(233,180,76,.7); }
+  .tile:hover { transform: translateY(-2px); }
+  .tile:active { transform: translateY(1px); }
+  .tile:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .tile.hint { animation: hint 1s ease 2; }
+  @keyframes hint { 50% { box-shadow: 0 0 0 4px var(--coral); } }
+  h1 { font-size: 30px; letter-spacing: -.03em; margin: 0 0 6px; }
+  p { margin: 0 0 18px; color: rgba(242,232,213,.7); font-size: 14px; line-height: 1.55; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(242,232,213,.12); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .stats div { background: var(--charcoal); padding: 10px 12px; }
+  .stats b { display: block; font-size: 22px; }
+  .stats span { font-size: 12px; color: rgba(242,232,213,.55); }
+  .btns { display: grid; gap: 8px; }
+  button.act { height: 40px; border-radius: 999px; border: 1px solid rgba(242,232,213,.3); background: none; color: var(--cream); font: inherit; font-weight: 600; cursor: pointer; }
+  button.act:hover { background: rgba(242,232,213,.08); }
+  button.act.primary { background: var(--coral); border-color: var(--coral); }
+  .win {
+    position: fixed; inset: 0; display: none; place-items: center; background: rgba(30,26,25,.7); backdrop-filter: blur(3px);
+  }
+  .win.show { display: grid; }
+  .win .box { background: var(--paper); color: var(--charcoal); padding: 32px 36px; border-radius: 18px; text-align: center; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+  .win h2 { margin: 0 0 6px; font-size: 28px; }
+  .win p { color: rgba(48,43,42,.7); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  @media (max-width: 620px), (max-height: 420px) {
+    .game { grid-template-columns: 1fr; gap: 16px; justify-items: center; }
+    .board { width: min(86vw, 52vh); }
+    .side { width: min(86vw, 360px); }
+    p { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="game">
+    <div class="board" id="board" role="grid"></div>
+    <div class="side">
+      <h1 data-t="title"></h1>
+      <p data-t="how"></p>
+      <div class="stats">
+        <div><b id="lvl">1</b><span data-t="level"></span></div>
+        <div><b id="moves">0</b><span data-t="moves"></span></div>
+      </div>
+      <div class="btns">
+        <button class="act" id="hintBtn" data-t="hint"></button>
+        <button class="act" id="resetBtn" data-t="reset"></button>
+      </div>
+    </div>
+  </div>
+  <div class="win" id="win"><div class="box">
+    <h2 data-t="clear"></h2>
+    <p id="winText"></p>
+    <button class="act primary" id="nextBtn" data-t="next"></button>
+  </div></div>
+<script>
+(() => {
+  const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ko";
+  const T = {
+    ko: { title: "타일 뒤집기", how: "타일을 누르면 자신과 상하좌우가 함께 뒤집혀요. 불 켜진 타일을 모두 끄면 클리어!",
+          level: "레벨", moves: "이동", hint: "힌트", reset: "처음부터", clear: "클리어!", next: "다음 레벨 →", winText: (m) => `${m}번 만에 모두 껐어요.` },
+    en: { title: "Tile Flip", how: "Pressing a tile flips it and its four neighbours. Turn every light off to clear!",
+          level: "Level", moves: "Moves", hint: "Hint", reset: "Restart", clear: "Cleared!", next: "Next level →", winText: (m) => `All dark in ${m} moves.` },
+  }[lang];
+  document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = T[el.dataset.t]));
+
+  const N = 5;
+  const board = document.getElementById("board");
+  let grid, start, solution, moves, level = +(localStorage.getItem("tf-level") || 1);
+
+  // 타일 생성
+  const tiles = [];
+  for (let i = 0; i < N * N; i++) {
+    const b = document.createElement("button");
+    b.className = "tile"; b.dataset.i = i; b.setAttribute("aria-label", `${Math.floor(i / N) + 1}-${(i % N) + 1}`);
+    b.addEventListener("click", () => press(i, true));
+    b.addEventListener("keydown", (e) => {
+      const r = Math.floor(i / N), c = i % N;
+      const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (d) { e.preventDefault(); const nr = (r + d[0] + N) % N, nc = (c + d[1] + N) % N; tiles[nr * N + nc].focus(); }
+    });
+    board.appendChild(b); tiles.push(b);
+  }
+
+  function flip(g, i) {
+    const r = Math.floor(i / N), c = i % N;
+    [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) g[nr * N + nc] ^= 1;
+    });
+  }
+
+  // 클리어 상태에서 무작위로 눌러 만들어서 항상 풀 수 있게 한다.
+  // 누른 칸 집합(solution)을 기억하면 그대로 힌트가 된다 (같은 칸 두 번 = 무효).
+  function newPuzzle() {
+    const presses = Math.min(3 + level * 2, 15);
+    grid = new Array(N * N).fill(0);
+    solution = new Set();
+    while (solution.size < presses) solution.add(Math.floor(Math.random() * N * N));
+    solution.forEach((i) => flip(grid, i));
+    start = { grid: grid.slice(), solution: new Set(solution) };
+    moves = 0; render();
+  }
+
+  function press(i, user) {
+    flip(grid, i);
+    if (solution.has(i)) solution.delete(i); else solution.add(i);
+    if (user) moves++;
+    render();
+    if (grid.every((v) => !v)) setTimeout(win, 220);
+  }
+
+  function render() {
+    tiles.forEach((b, i) => { b.classList.toggle("on", !!grid[i]); b.classList.remove("hint"); });
+    document.getElementById("lvl").textContent = level;
+    document.getElementById("moves").textContent = moves;
+  }
+
+  function win() {
+    document.getElementById("winText").textContent = T.winText(moves);
+    document.getElementById("win").classList.add("show");
+    document.getElementById("nextBtn").focus();
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    level++; localStorage.setItem("tf-level", level);
+    document.getElementById("win").classList.remove("show");
+    newPuzzle();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    grid = start.grid.slice(); solution = new Set(start.solution); moves = 0; render();
+  });
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    const first = [...solution][0];
+    if (first === undefined) return;
+    tiles[first].classList.remove("hint"); void tiles[first].offsetWidth; tiles[first].classList.add("hint");
+  });
+
+  newPuzzle();
+})();
+</script>
+</body>
+</html>
