@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>플레이그라운드</title>
-  <meta name="description" content="직접 만든 작은 게임들을 모아 두는 개인 공방. 브라우저에서 바로 플레이할 수 있어요." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='3' fill='%23D65A45'/%3E%3Crect x='17' y='2' width='13' height='13' rx='3' fill='%23E9B44C'/%3E%3Crect x='2' y='17' width='13' height='13' rx='3' fill='%23477B83'/%3E%3Crect x='17' y='17' width='13' height='13' rx='7' fill='%23302B2A'/%3E%3C/svg%3E" />
+  <meta name="description" content="혼자 만든 인디게임을 진열하는 도트 제작소. 브라우저에서 바로 플레이하고 개발일지도 볼 수 있어요." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' fill='%23D65A45'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%23E9B44C'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%23477B83'/%3E%3Crect x='17' y='17' width='13' height='13' fill='%23302B2A'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/style.css" />
   <script>
@@ -30,17 +31,19 @@
     <div class="wrap topbar__in">
       <a class="brand" href="#/" aria-label="home">
         <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="brand__name" data-site-name>플레이그라운드</span>
+        <span class="brand__name" data-site-name>플레이그라운드</span><small data-site-sub></small>
       </a>
       <nav class="nav" aria-label="main">
-        <button type="button" data-goto="works" data-i18n="navWorks">작품</button>
+        <button type="button" data-goto="works" data-i18n="navWorks">게임</button>
+        <button type="button" data-goto="bench" data-i18n="navBench">작업대</button>
+        <button type="button" data-goto="devlog" data-i18n="navLog">개발일지</button>
         <button type="button" data-goto="about" data-i18n="navAbout">소개</button>
         <button type="button" data-goto="contact" data-i18n="navContact">연락</button>
       </nav>
       <div class="tools">
         <button type="button" class="icon-btn" id="themeBtn" aria-label="테마 전환">
-          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM5 4h6v1h1v6h-1v1H5v-1H4V5h1z"/></svg>
+          <svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v1H8v1H7v2H6v6h1v1h1v1h4v-1h2v2h-1v1h-2v1H6v-1H4v-1H3v-1H2v-2H1V6h1V4h1V3h1V2h2z"/></svg>
         </button>
         <div class="lang" role="group" aria-label="language">
           <button type="button" data-lang="ko">KO</button>

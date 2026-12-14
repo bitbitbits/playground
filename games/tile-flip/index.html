@@ -4,22 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>타일 뒤집기 · Tile Flip</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
 <style>
   :root { --cream:#F2E8D5; --paper:#F8F1E4; --charcoal:#302B2A; --mustard:#E9B44C; --coral:#D65A45; --teal:#477B83; --sage:#B8C2AF; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--charcoal); color: var(--cream);
-    font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+    font-family: Galmuri11, monospace;
     display: grid; place-items: center; user-select: none; -webkit-user-select: none;
   }
   .game { display: grid; grid-template-columns: auto 220px; gap: 40px; align-items: center; padding: 24px; }
   .board {
     --n: 5; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px;
-    width: min(64vh, 56vw, 440px); aspect-ratio: 1; padding: 12px; border-radius: 18px; background: #262120;
+    width: min(64vh, 56vw, 440px); aspect-ratio: 1; padding: 12px; border-radius: 0; background: #262120;
   }
   .tile {
-    border: 0; border-radius: 10px; cursor: pointer; background: #3b3432; transition: background .18s, transform .18s;
+    border: 0; border-radius: 0; cursor: pointer; background: #3b3432; transition: background .18s, transform .18s;
     box-shadow: inset 0 -4px 0 rgba(0,0,0,.25);
   }
   .tile.on { background: var(--mustard); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 22px -4px rgba(233,180,76,.7); }
@@ -30,19 +31,19 @@
   @keyframes hint { 50% { box-shadow: 0 0 0 4px var(--coral); } }
   h1 { font-size: 30px; letter-spacing: -.03em; margin: 0 0 6px; }
   p { margin: 0 0 18px; color: rgba(242,232,213,.7); font-size: 14px; line-height: 1.55; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(242,232,213,.12); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(242,232,213,.12); border-radius: 0; overflow: hidden; margin-bottom: 16px; }
   .stats div { background: var(--charcoal); padding: 10px 12px; }
   .stats b { display: block; font-size: 22px; }
   .stats span { font-size: 12px; color: rgba(242,232,213,.55); }
   .btns { display: grid; gap: 8px; }
-  button.act { height: 40px; border-radius: 999px; border: 1px solid rgba(242,232,213,.3); background: none; color: var(--cream); font: inherit; font-weight: 600; cursor: pointer; }
+  button.act { height: 40px; border-radius: 0; border: 1px solid rgba(242,232,213,.3); background: none; color: var(--cream); font: inherit; font-weight: 600; cursor: pointer; }
   button.act:hover { background: rgba(242,232,213,.08); }
   button.act.primary { background: var(--coral); border-color: var(--coral); }
   .win {
     position: fixed; inset: 0; display: none; place-items: center; background: rgba(30,26,25,.7); backdrop-filter: blur(3px);
   }
   .win.show { display: grid; }
-  .win .box { background: var(--paper); color: var(--charcoal); padding: 32px 36px; border-radius: 18px; text-align: center; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+  .win .box { background: var(--paper); color: var(--charcoal); padding: 32px 36px; border-radius: 0; text-align: center; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
   .win h2 { margin: 0 0 6px; font-size: 28px; }
   .win p { color: rgba(48,43,42,.7); }
   @keyframes pop { from { transform: scale(.85); opacity: 0; } }
