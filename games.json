@@ -8,7 +8,7 @@
     },
     "since": "2026",
     "maker": {
-      "name": { "ko": "제작자", "en": "The maker" },
+      "name": { "ko": "bitbitbits", "en": "bitbitbits" },
       "role": { "ko": "기획 · 개발 · 도트 · 사운드 (전부 혼자)", "en": "Design · code · pixels · sound (all solo)" }
     },
     "aboutTitle": { "ko": "1인 인디게임 제작소", "en": "A one-person indie game workshop" },
@@ -29,10 +29,9 @@
       "ko": "피드백, 버그 제보, 협업 제안 모두 편하게 보내 주세요. 답장은 보통 며칠 안에 해요.",
       "en": "Feedback, bug reports and collaboration ideas are all welcome. I usually reply within a few days."
     },
-    "email": "hello@example.com",
+    "email": "",
     "links": [
-      { "label": "GitHub", "url": "https://github.com/" },
-      { "label": "YouTube", "url": "https://www.youtube.com/" }
+      { "label": "GitHub", "url": "https://github.com/bitbitbits" }
     ],
     "footer": { "ko": "직접 만든 게임을 모아 두는 도트 제작소", "en": "A pixel workshop of handmade games" }
   },
